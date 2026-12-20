@@ -1,0 +1,40 @@
+# Virtual environment
+venv/
+
+# Ignore generated output files
+output/*
+
+# Keep parking layout directory and base images
+!output/parking_layout/
+output/parking_layout/*
+!output/parking_layout/*_base_layout.jpg
+!output/parking_layout/*_base_layout.png
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Runtime SQLite database and temporary database files
+database/*.db
+database/*.db-*
+
+# PaddleOCR cache
+.paddlex/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Environment variables
+.env
+data/
+tempCodeRunnerFile.py
+tempCodeRunnerFile.python

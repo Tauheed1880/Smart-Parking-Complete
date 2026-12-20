@@ -1,0 +1,13 @@
+pandas
+numpy
+opencv-python
+Pillow
+ultralytics
+paddleocr
+torch
+torchvision
+matplotlib
+fastapi
+uvicorn
+python-multipart
+qrcode[pil]

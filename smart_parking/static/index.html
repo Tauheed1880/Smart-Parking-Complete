@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Smart Parking Management System</title>
+    <link rel="stylesheet" href="/static/css/style.css?v=3">
+    <script src="/static/js/app.js?v=6" defer></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>Smart Parking</strong>
+        <span>Management System</span>
+      </div>
+      <nav class="navigation" aria-label="Main navigation">
+        <button class="nav-item active" type="button" data-page-nav="dashboard">Dashboard</button>
+        <button class="nav-item" type="button" data-page-nav="entry">Vehicle Entry</button>
+        <button class="nav-item" type="button" data-page-nav="exit">Vehicle Exit</button>
+        <button class="nav-item" type="button" data-page-nav="records">Vehicle Records</button>
+        <button class="nav-item" type="button" data-page-nav="layout">Parking Layout</button>
+        <button class="nav-item" type="button" data-page-nav="reports">Parking History / Reports</button>
+        <button class="nav-item" type="button" data-page-nav="analytics">Analytics</button>
+      </nav>
+    </aside>
+
+    <main class="main-shell">
+      <header class="page-header">
+        <div>
+          <p class="page-kicker">Smart Parking Management System</p>
+          <h1 id="page-title">Dashboard</h1>
+          <p id="page-subtitle" class="page-subtitle">Current parking activity and capacity.</p>
+        </div>
+        <div class="header-status">
+          <span class="online-indicator"><span class="online-dot"></span>Online</span>
+          <time id="live-clock"></time>
+        </div>
+      </header>
+
+      <div id="global-feedback" class="feedback" role="status" hidden></div>
+
+      <section class="page-section" data-page="dashboard">
+        <div class="metric-grid four-columns">
+          <article class="metric-card"><span>Total Slots</span><strong id="summary-total">—</strong></article>
+          <article class="metric-card"><span>Occupied</span><strong id="summary-occupied">—</strong></article>
+          <article class="metric-card"><span>Available</span><strong id="summary-available">—</strong></article>
+          <article class="metric-card"><span>Occupancy</span><strong id="summary-percent">—</strong></article>
+        </div>
+
+        <article class="panel progress-panel">
+          <div class="panel-heading"><h2>Parking occupancy</h2><span id="summary-progress-label">Loading summary</span></div>
+          <div class="progress-track" role="progressbar" aria-label="Parking occupancy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="summary-progress" class="progress-fill"></div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Vehicles Currently Inside</h2><p>Active records from SQLite</p></div></div>
+          <div class="metric-grid three-columns">
+            <article class="metric-card compact"><span>Cars</span><strong id="inside-cars">—</strong></article>
+            <article class="metric-card compact"><span>Buses</span><strong id="inside-buses">—</strong></article>
+            <article class="metric-card compact"><span>Motorcycles</span><strong id="inside-motorcycles">—</strong></article>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Recent Activity</h2><p>Latest eight vehicle records</p></div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Plate</th><th>Province/Region</th><th>Type</th><th>Slot</th><th>Entry Time</th><th>Status</th></tr></thead>
+              <tbody id="recent-activity-body"><tr><td class="empty-cell" colspan="6">Loading records</td></tr></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="page-section" data-page="entry" hidden>
+        <article class="panel upload-panel">
+          <div class="panel-heading"><div><h2>Vehicle Entry</h2><p>Upload incoming vehicle image to assign parking slot</p></div></div>
+          <form id="entry-form">
+            <label for="entry-vehicle-image">Incoming vehicle image</label>
+            <div class="upload-controls">
+              <input id="entry-vehicle-image" name="file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required>
+              <button id="entry-process-button" class="primary-button" type="submit">Register Entry</button>
+            </div>
+          </form>
+          <div id="entry-process-spinner" class="loading-row" role="status" hidden><span class="spinner"></span><span>Processing entry image…</span></div>
+          <div id="entry-detection-feedback" class="feedback" role="alert" hidden></div>
+        </article>
+
+        <div class="results-grid">
+          <article class="panel result-panel">
+            <h2>Original Image</h2>
+            <div class="media-frame"><img id="entry-image-original" alt="Uploaded vehicle"><p class="media-placeholder">Original image will appear here after processing.</p></div>
+          </article>
+          <article class="panel result-panel">
+            <h2>Detected Vehicle Image</h2>
+            <div class="media-frame"><img id="entry-image-vehicle-detection" alt="Detected vehicle"><p class="media-placeholder">Vehicle detection result will appear here after processing.</p></div>
+          </article>
+          <article class="panel result-panel text-result">
+            <h2>Detected Vehicle Type</h2>
+            <p id="entry-detected-vehicle-type" class="large-value">Will appear here after processing.</p>
+          </article>
+          <article class="panel result-panel text-result">
+            <h2>Vehicle Confidence</h2>
+            <p id="entry-vehicle-confidence" class="large-value">Will appear here after processing.</p>
+          </article>
+          <article class="panel result-panel">
+            <h2>Detected License Plate</h2>
+            <div class="media-frame"><img id="entry-image-plate-detection" alt="License plate detection"><p class="media-placeholder">License plate detection will appear here after processing.</p></div>
+          </article>
+          <article class="panel result-panel">
+            <h2>Plate Crop</h2>
+            <div class="media-frame"><img id="entry-image-plate-crop" alt="License plate crop"><p class="media-placeholder">Plate crop will appear here after processing.</p></div>
+          </article>
+          <article class="panel result-panel text-result">
+            <h2>Plate Number</h2>
+            <p id="entry-detected-plate-number" class="large-value">Will appear here after processing.</p>
+          </article>
+          <article class="panel result-panel text-result">
+            <h2>Province/Region</h2>
+            <p id="entry-detected-province" class="large-value">Will appear here after processing.</p>
+          </article>
+          <article class="panel result-panel text-result">
+            <h2>Assigned Slot</h2>
+            <p id="entry-assigned-slot-display" class="large-value" style="color: var(--available);">Will appear here after processing.</p>
+          </article>
+          <article class="panel result-panel text-result">
+            <h2>OCR Confidence</h2>
+            <p id="entry-ocr-confidence" class="large-value">Will appear here after processing.</p>
+          </article>
+        </div>
+
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Vehicle Entry Information</h2><p>Saved vehicle registration record</p></div></div>
+          <dl class="information-grid">
+            <div><dt>Plate</dt><dd id="entry-info-plate">Will appear here after processing.</dd></div>
+            <div><dt>Province/Region</dt><dd id="entry-info-province">—</dd></div>
+            <div><dt>Vehicle Type</dt><dd id="entry-info-type">—</dd></div>
+            <div><dt>Status</dt><dd id="entry-info-status">—</dd></div>
+            <div><dt>Entry Time</dt><dd id="entry-info-entry">—</dd></div>
+            <div><dt>Assigned Slot</dt><dd id="entry-info-slot">—</dd></div>
+          </dl>
+        </article>
+
+        <article id="entry-qr-ticket" class="panel" hidden>
+          <div class="panel-heading"><div><h2>Parking Session QR</h2><p>Scan this code with the Client App to view this session.</p></div></div>
+          <div class="entry-qr-content">
+            <img id="entry-qr-code" alt="QR code for this parking session">
+            <div><p class="qr-session-label">Session ID</p><code id="entry-session-id"></code></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="page-section" data-page="exit" hidden>
+        <article class="panel upload-panel">
+          <div class="panel-heading"><div><h2>Vehicle Exit</h2><p>Upload departing vehicle image to verify fee and authorize departure</p></div></div>
+          <form id="exit-form">
+            <label for="exit-vehicle-image">Departing vehicle image</label>
+            <div class="upload-controls">
+              <input id="exit-vehicle-image" name="file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required>
+              <button id="exit-process-button" class="primary-button" type="submit">Verify Exit</button>
+            </div>
+          </form>
+          <div id="exit-process-spinner" class="loading-row" role="status" hidden><span class="spinner"></span><span>Processing exit image…</span></div>
+          <div id="exit-detection-feedback" class="feedback" role="alert" hidden></div>
+        </article>
+
+        <div id="exit-auth-banner" class="auth-banner blocked" hidden>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span id="exit-auth-badge" class="badge-blocked">Payment Blocked</span>
+            <span id="exit-auth-msg">Payment required before exit.</span>
+          </div>
+          <div id="exit-banner-actions">
+            <button id="exit-banner-settle-btn" class="primary-button" type="button" style="min-height: 32px; padding: 4px 12px; font-size: 0.8rem;">Admin Settle Payment</button>
+            <button id="exit-banner-confirm-btn" class="primary-button" type="button" style="min-height: 32px; padding: 4px 12px; font-size: 0.8rem; background: #2d704e; border-color: #2d704e;" hidden>Confirm Departure</button>
+          </div>
+        </div>
+
+        <div class="results-grid">
+          <article class="panel result-panel">
+            <h2>Original Image</h2>
+            <div class="media-frame"><img id="exit-image-original" alt="Uploaded vehicle"><p class="media-placeholder">Original image will appear here after processing.</p></div>
+          </article>
+          <article class="panel result-panel">
+            <h2>Detected Vehicle Image</h2>
+            <div class="media-frame"><img id="exit-image-vehicle-detection" alt="Detected vehicle"><p class="media-placeholder">Vehicle detection result will appear here after processing.</p></div>
+          </article>
+          <article class="panel result-panel text-result">
+            <h2>Detected Vehicle Type</h2>
+            <p id="exit-detected-vehicle-type" class="large-value">Will appear here after processing.</p>
+          </article>
+          <article class="panel result-panel text-result">
+            <h2>Vehicle Confidence</h2>
+            <p id="exit-vehicle-confidence" class="large-value">Will appear here after processing.</p>
+          </article>
+          <article class="panel result-panel">
+            <h2>Detected License Plate</h2>
+            <div class="media-frame"><img id="exit-image-plate-detection" alt="License plate detection"><p class="media-placeholder">License plate detection will appear here after processing.</p></div>
+          </article>
+          <article class="panel result-panel">
+            <h2>Plate Crop</h2>
+            <div class="media-frame"><img id="exit-image-plate-crop" alt="License plate crop"><p class="media-placeholder">Plate crop will appear here after processing.</p></div>
+          </article>
+          <article class="panel result-panel text-result">
+            <h2>Plate Number</h2>
+            <p id="exit-detected-plate-number" class="large-value">Will appear here after processing.</p>
+          </article>
+          <article class="panel result-panel text-result">
+            <h2>Exit Authorization</h2>
+            <p id="exit-auth-status-card" class="large-value">—</p>
+          </article>
+          <article class="panel result-panel text-result">
+            <h2>Total Fee Due</h2>
+            <p id="exit-total-fee-card" class="large-value">—</p>
+          </article>
+          <article class="panel result-panel text-result">
+            <h2>OCR Confidence</h2>
+            <p id="exit-ocr-confidence" class="large-value">Will appear here after processing.</p>
+          </article>
+        </div>
+
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Vehicle Exit & Fee Information</h2><p>Latest exit session and payment details</p></div></div>
+          <dl class="information-grid">
+            <div><dt>Plate</dt><dd id="exit-info-plate">Will appear here after processing.</dd></div>
+            <div><dt>Province/Region</dt><dd id="exit-info-province">—</dd></div>
+            <div><dt>Vehicle Type</dt><dd id="exit-info-type">—</dd></div>
+            <div><dt>Status</dt><dd id="exit-info-status">—</dd></div>
+            <div><dt>Entry Time</dt><dd id="exit-info-entry">—</dd></div>
+            <div><dt>Assigned Slot</dt><dd id="exit-info-slot">—</dd></div>
+            <div><dt>Exit Time</dt><dd id="exit-info-exit">Not Exited (Pending Payment)</dd></div>
+            <div><dt>Duration</dt><dd id="exit-info-duration">—</dd></div>
+            <div><dt>Base Fee</dt><dd id="exit-info-base-fee">—</dd></div>
+            <div><dt>Additional Fee</dt><dd id="exit-info-additional-fee">—</dd></div>
+            <div><dt>Total Fee</dt><dd id="exit-info-total-fee">—</dd></div>
+            <div><dt>Payment Status</dt><dd id="exit-info-payment-status">—</dd></div>
+          </dl>
+          <div id="exit-actions" style="margin-top: 14px; display: flex; gap: 10px; align-items: center;" hidden>
+            <button id="exit-settle-btn" class="primary-button" type="button" hidden>Admin Settle Payment</button>
+            <button id="exit-confirm-btn" class="primary-button" type="button" style="background: #2d704e; border-color: #2d704e;" hidden>Confirm Departure (Release Slot)</button>
+          </div>
+        </article>
+      </section>
+
+      <section class="page-section" data-page="records" hidden>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Vehicle Records</h2><p>Search and filter SQLite history</p></div><span id="records-count" class="quiet-label"></span></div>
+          <div class="filter-row">
+            <label>Search by plate<input id="record-search" type="search" placeholder="Enter plate number"></label>
+            <label>Vehicle type<select id="record-type-filter"><option value="all">All types</option></select></label>
+            <label>Status<select id="record-status-filter"><option value="all">All statuses</option></select></label>
+          </div>
+          <div id="records-feedback" class="feedback" role="status" hidden></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Plate</th><th>Vehicle Crop</th><th>Plate Crop</th><th>Province/Region</th><th>Type</th><th>Entry</th><th>Slot</th><th>Status</th><th>Exit</th><th>Current Fee</th><th>Total Fee</th><th>Payment</th><th>Action</th></tr></thead>
+              <tbody id="vehicle-records-body"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="page-section" data-page="layout" hidden>
+        <article class="panel layout-panel">
+          <div class="panel-heading"><div><h2>Parking Layout</h2><p>Live slot status from conservative reconciliation</p></div></div>
+          <div class="layout-tabs" role="tablist" aria-label="Vehicle parking layout">
+            <button class="layout-tab active" type="button" role="tab" aria-selected="true" data-layout-tab="car">Car Parking</button>
+            <button class="layout-tab" type="button" role="tab" aria-selected="false" data-layout-tab="bus">Bus Parking</button>
+            <button class="layout-tab" type="button" role="tab" aria-selected="false" data-layout-tab="motorcycle">Motorcycle Parking</button>
+          </div>
+          <div id="layout-feedback" class="feedback" role="status" hidden></div>
+          <div class="layout-counts">
+            <article class="metric-card compact"><span>Total Slots</span><strong id="layout-total">—</strong></article>
+            <article class="metric-card compact"><span>Occupied</span><strong id="layout-occupied">—</strong></article>
+            <article class="metric-card compact"><span>Available</span><strong id="layout-available">—</strong></article>
+          </div>
+          <div class="layout-image-wrap"><img id="layout-image" alt="Selected parking layout" hidden><p id="layout-image-placeholder" class="media-placeholder">Layout image will appear when the layout loads.</p></div>
+          <div id="slot-grid" class="slot-groups"></div>
+          <div class="layout-legend"><span><i class="legend-dot available"></i>Available</span><span><i class="legend-dot occupied"></i>Occupied</span><span><i class="legend-dot assigned"></i>Just assigned</span></div>
+        </article>
+      </section>
+
+      <section class="page-section" data-page="reports" hidden>
+        <div class="metric-grid four-columns">
+          <article class="metric-card"><span>Vehicle Entries</span><strong id="report-entries">—</strong></article>
+          <article class="metric-card"><span>Vehicle Exits</span><strong id="report-exits">—</strong></article>
+          <article class="metric-card"><span>Currently Inside</span><strong id="report-inside">—</strong></article>
+          <article class="metric-card"><span>Previous Parking Records</span><strong id="report-previous">—</strong></article>
+        </div>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Completed Parking Sessions</h2><p>Exited records with calculated parking duration</p></div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Plate</th><th>Vehicle Crop</th><th>Plate Crop</th><th>Type</th><th>Slot</th><th>Entry Time</th><th>Exit Time</th><th>Duration</th><th>Base Fee</th><th>Add. Fee</th><th>Total Fee</th><th>Payment</th><th>Action</th></tr></thead>
+              <tbody id="completed-sessions-body"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="page-section" data-page="analytics" hidden>
+        <article class="panel">
+          <div class="panel-heading">
+            <div><h2>Date Range</h2><p>All charts below reflect the selected vehicle entry period</p></div>
+            <span id="analytics-range-label" class="quiet-label"></span>
+          </div>
+          <div class="filter-row analytics-filters">
+            <label>Range
+              <select id="analytics-range">
+                <option value="today">Today</option>
+                <option value="7d" selected>Last 7 Days</option>
+                <option value="30d">Last 30 Days</option>
+                <option value="custom">Custom Date Range</option>
+              </select>
+            </label>
+            <label>Start date<input id="analytics-start" type="date" disabled></label>
+            <label>End date<input id="analytics-end" type="date" disabled></label>
+          </div>
+          <div id="analytics-feedback" class="feedback" role="status" hidden></div>
+        </article>
+
+        <div class="analytics-grid">
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><h2>Vehicle Type Distribution</h2><p>Share of entries by category</p></div></div>
+            <div id="vehicle-type-chart" class="chart-body"></div>
+          </article>
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><h2>Daily Vehicle Entries</h2><p>Total entries per weekday (Monday – Sunday)</p></div></div>
+            <div id="daily-chart" class="chart-body"></div>
+          </article>
+        </div>
+
+        <article class="panel chart-panel">
+          <div class="panel-heading"><div><h2>Hourly Traffic</h2><p>Vehicle entries per hour — busiest hours highlighted</p></div></div>
+          <div id="hourly-chart" class="chart-body"></div>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>
