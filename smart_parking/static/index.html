@@ -4,23 +4,26 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Smart Parking Management System</title>
-    <link rel="stylesheet" href="/static/css/style.css?v=3">
-    <script src="/static/js/app.js?v=6" defer></script>
+    <link rel="stylesheet" href="/static/css/style.css?v=5">
+    <script src="/static/js/app.js?v=10" defer></script>
   </head>
   <body>
     <aside class="sidebar">
       <div class="brand">
-        <strong>Smart Parking</strong>
-        <span>Management System</span>
+        <span class="brand-mark" aria-hidden="true">SP</span>
+        <div>
+          <strong>Smart Parking</strong>
+          <span>Management System</span>
+        </div>
       </div>
       <nav class="navigation" aria-label="Main navigation">
-        <button class="nav-item active" type="button" data-page-nav="dashboard">Dashboard</button>
-        <button class="nav-item" type="button" data-page-nav="entry">Vehicle Entry</button>
-        <button class="nav-item" type="button" data-page-nav="exit">Vehicle Exit</button>
-        <button class="nav-item" type="button" data-page-nav="records">Vehicle Records</button>
-        <button class="nav-item" type="button" data-page-nav="layout">Parking Layout</button>
-        <button class="nav-item" type="button" data-page-nav="reports">Parking History / Reports</button>
-        <button class="nav-item" type="button" data-page-nav="analytics">Analytics</button>
+        <button class="nav-item active" type="button" data-page-nav="dashboard"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z"/></svg><span>Dashboard</span></button>
+        <button class="nav-item" type="button" data-page-nav="entry"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 17h14l-1.5-5.5A3 3 0 0 0 14.6 9H9.4a3 3 0 0 0-2.9 2.5L5 17Zm2.5-6h9M7 17v2m10-2v2M8 13h.01M16 13h.01"/></svg><span>Vehicle Entry</span></button>
+        <button class="nav-item" type="button" data-page-nav="exit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 17h14l-1.5-5.5A3 3 0 0 0 14.6 9H9.4a3 3 0 0 0-2.9 2.5L5 17Zm2.5-6h9M7 17v2m10-2v2M8 13h.01M16 13h.01M3 5h5m-5 0 3-3M3 5l3 3"/></svg><span>Vehicle Exit</span></button>
+        <button class="nav-item" type="button" data-page-nav="records"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18H5V3Zm3 5h8M8 12h8M8 16h5"/></svg><span>Vehicle Records</span></button>
+        <button class="nav-item" type="button" data-page-nav="layout"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3V4Zm6 0v16m6-16v16M3 10h18"/></svg><span>Parking Layout</span></button>
+        <button class="nav-item" type="button" data-page-nav="reports"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18H5V3Zm3 12h8M8 11h8M8 7h5"/></svg><span>Parking History / Reports</span></button>
+        <button class="nav-item" type="button" data-page-nav="analytics"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V10m5 10V4m5 16v-7m5 7V7"/></svg><span>Analytics</span></button>
       </nav>
     </aside>
 
@@ -31,8 +34,11 @@
           <h1 id="page-title">Dashboard</h1>
           <p id="page-subtitle" class="page-subtitle">Current parking activity and capacity.</p>
         </div>
-        <div class="header-status">
-          <span class="online-indicator"><span class="online-dot"></span>Online</span>
+        <div class="header-status-card">
+          <div class="header-status">
+            <span class="status-label">System status</span>
+            <span class="online-indicator"><span class="online-dot"></span>Online</span>
+          </div>
           <time id="live-clock"></time>
         </div>
       </header>
@@ -41,18 +47,27 @@
 
       <section class="page-section" data-page="dashboard">
         <div class="metric-grid four-columns">
-          <article class="metric-card"><span>Total Slots</span><strong id="summary-total">—</strong></article>
-          <article class="metric-card"><span>Occupied</span><strong id="summary-occupied">—</strong></article>
-          <article class="metric-card"><span>Available</span><strong id="summary-available">—</strong></article>
-          <article class="metric-card"><span>Occupancy</span><strong id="summary-percent">—</strong></article>
+          <article class="metric-card metric-card-primary"><span>Total Slots</span><strong id="summary-total">—</strong><small>Configured parking capacity</small></article>
+          <article class="metric-card is-occupied"><span>Occupied</span><strong id="summary-occupied">—</strong><small>Vehicles currently parked</small></article>
+          <article class="metric-card is-available"><span>Available</span><strong id="summary-available">—</strong><small>Slots ready for assignment</small></article>
+          <article class="metric-card"><span>Occupancy</span><strong id="summary-percent">—</strong><small>Current utilization rate</small></article>
         </div>
 
-        <article class="panel progress-panel">
-          <div class="panel-heading"><h2>Parking occupancy</h2><span id="summary-progress-label">Loading summary</span></div>
-          <div class="progress-track" role="progressbar" aria-label="Parking occupancy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <div id="summary-progress" class="progress-fill"></div>
-          </div>
-        </article>
+        <div class="dashboard-layout">
+          <article class="panel progress-panel">
+            <div class="panel-heading"><h2>Parking occupancy</h2><span id="summary-progress-label">Loading summary</span></div>
+            <div class="progress-track" role="progressbar" aria-label="Parking occupancy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div id="summary-progress" class="progress-fill"></div>
+            </div>
+          </article>
+
+          <article class="panel dashboard-actions">
+            <div class="panel-heading"><div><h2>Common actions</h2><p>Start the most frequent parking workflows.</p></div></div>
+            <button class="quick-action" type="button" data-page-nav="entry"><span class="quick-action-icon" aria-hidden="true">+</span><span class="quick-action-copy">Register vehicle entry <small>Upload image</small></span><span class="quick-action-arrow" aria-hidden="true">→</span></button>
+            <button class="quick-action" type="button" data-page-nav="exit"><span class="quick-action-icon" aria-hidden="true">✓</span><span class="quick-action-copy">Verify vehicle exit <small>Check fee</small></span><span class="quick-action-arrow" aria-hidden="true">→</span></button>
+            <button class="quick-action" type="button" data-page-nav="layout"><span class="quick-action-icon" aria-hidden="true">▦</span><span class="quick-action-copy">View parking layout <small>Slot status</small></span><span class="quick-action-arrow" aria-hidden="true">→</span></button>
+          </article>
+        </div>
 
         <article class="panel">
           <div class="panel-heading"><div><h2>Vehicles Currently Inside</h2><p>Active records from SQLite</p></div></div>
@@ -64,7 +79,7 @@
         </article>
 
         <article class="panel">
-          <div class="panel-heading"><div><h2>Recent Activity</h2><p>Latest eight vehicle records</p></div></div>
+          <div class="panel-heading"><div><h2>Recent Activity</h2><p>Latest eight vehicle records</p></div><button class="text-action" type="button" data-page-nav="records">View all records <span aria-hidden="true">→</span></button></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Plate</th><th>Province/Region</th><th>Type</th><th>Slot</th><th>Entry Time</th><th>Status</th></tr></thead>
@@ -80,22 +95,36 @@
           <form id="entry-form">
             <label for="entry-vehicle-image">Incoming vehicle image</label>
             <div class="upload-controls">
-              <input id="entry-vehicle-image" name="file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required>
+              <div class="file-picker">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4M5 14v5h14v-5"/></svg>
+                <div><strong>Choose vehicle image</strong><span id="entry-file-name">No file selected</span></div>
+                <input id="entry-vehicle-image" name="file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required>
+              </div>
               <button id="entry-process-button" class="primary-button" type="submit">Register Entry</button>
             </div>
+            <p class="form-note">JPG or PNG, up to 10 MB.</p>
           </form>
+          <div class="workflow-strip" aria-label="Vehicle entry workflow">
+            <span class="workflow-step active"><b>1</b>Upload image</span>
+            <span class="workflow-step"><b>2</b>Review detection</span>
+            <span class="workflow-step"><b>3</b>Confirm slot</span>
+          </div>
           <div id="entry-process-spinner" class="loading-row" role="status" hidden><span class="spinner"></span><span>Processing entry image…</span></div>
           <div id="entry-detection-feedback" class="feedback" role="alert" hidden></div>
         </article>
 
+        <div class="result-section-heading">
+          <h2>Detection evidence</h2>
+          <p>Original image, vehicle detection, and number plate evidence.</p>
+        </div>
         <div class="results-grid">
           <article class="panel result-panel">
             <h2>Original Image</h2>
-            <div class="media-frame"><img id="entry-image-original" alt="Uploaded vehicle"><p class="media-placeholder">Original image will appear here after processing.</p></div>
+            <div class="media-frame"><img id="entry-image-original" alt="Uploaded vehicle" hidden><p class="media-placeholder">Original image will appear here after processing.</p></div>
           </article>
           <article class="panel result-panel">
             <h2>Detected Vehicle Image</h2>
-            <div class="media-frame"><img id="entry-image-vehicle-detection" alt="Detected vehicle"><p class="media-placeholder">Vehicle detection result will appear here after processing.</p></div>
+            <div class="media-frame"><img id="entry-image-vehicle-detection" alt="Detected vehicle" hidden><p class="media-placeholder">Vehicle detection result will appear here after processing.</p></div>
           </article>
           <article class="panel result-panel text-result">
             <h2>Detected Vehicle Type</h2>
@@ -107,12 +136,19 @@
           </article>
           <article class="panel result-panel">
             <h2>Detected License Plate</h2>
-            <div class="media-frame"><img id="entry-image-plate-detection" alt="License plate detection"><p class="media-placeholder">License plate detection will appear here after processing.</p></div>
+            <div class="media-frame"><img id="entry-image-plate-detection" alt="License plate detection" hidden><p class="media-placeholder">License plate detection will appear here after processing.</p></div>
           </article>
           <article class="panel result-panel">
             <h2>Plate Crop</h2>
-            <div class="media-frame"><img id="entry-image-plate-crop" alt="License plate crop"><p class="media-placeholder">Plate crop will appear here after processing.</p></div>
+            <div class="media-frame"><img id="entry-image-plate-crop" alt="License plate crop" hidden><p class="media-placeholder">Plate crop will appear here after processing.</p></div>
           </article>
+        </div>
+
+        <div class="result-section-heading">
+          <h2>Recognition and assignment</h2>
+          <p>Recognized plate details, confidence, and the assigned parking slot.</p>
+        </div>
+        <div class="results-grid">
           <article class="panel result-panel text-result">
             <h2>Plate Number</h2>
             <p id="entry-detected-plate-number" class="large-value">Will appear here after processing.</p>
@@ -123,7 +159,7 @@
           </article>
           <article class="panel result-panel text-result">
             <h2>Assigned Slot</h2>
-            <p id="entry-assigned-slot-display" class="large-value" style="color: var(--available);">Will appear here after processing.</p>
+            <p id="entry-assigned-slot-display" class="large-value slot-highlight">Will appear here after processing.</p>
           </article>
           <article class="panel result-panel text-result">
             <h2>OCR Confidence</h2>
@@ -158,33 +194,47 @@
           <form id="exit-form">
             <label for="exit-vehicle-image">Departing vehicle image</label>
             <div class="upload-controls">
-              <input id="exit-vehicle-image" name="file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required>
+              <div class="file-picker">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4M5 14v5h14v-5"/></svg>
+                <div><strong>Choose departing image</strong><span id="exit-file-name">No file selected</span></div>
+                <input id="exit-vehicle-image" name="file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required>
+              </div>
               <button id="exit-process-button" class="primary-button" type="submit">Verify Exit</button>
             </div>
+            <p class="form-note">JPG or PNG, up to 10 MB.</p>
           </form>
+          <div class="workflow-strip" aria-label="Vehicle exit workflow">
+            <span class="workflow-step active"><b>1</b>Upload image</span>
+            <span class="workflow-step"><b>2</b>Review fee</span>
+            <span class="workflow-step"><b>3</b>Authorize exit</span>
+          </div>
           <div id="exit-process-spinner" class="loading-row" role="status" hidden><span class="spinner"></span><span>Processing exit image…</span></div>
           <div id="exit-detection-feedback" class="feedback" role="alert" hidden></div>
         </article>
 
         <div id="exit-auth-banner" class="auth-banner blocked" hidden>
-          <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="auth-banner-copy">
             <span id="exit-auth-badge" class="badge-blocked">Payment Blocked</span>
             <span id="exit-auth-msg">Payment required before exit.</span>
           </div>
-          <div id="exit-banner-actions">
-            <button id="exit-banner-settle-btn" class="primary-button" type="button" style="min-height: 32px; padding: 4px 12px; font-size: 0.8rem;">Admin Settle Payment</button>
-            <button id="exit-banner-confirm-btn" class="primary-button" type="button" style="min-height: 32px; padding: 4px 12px; font-size: 0.8rem; background: #2d704e; border-color: #2d704e;" hidden>Confirm Departure</button>
-          </div>
+        </div>
+        <div id="exit-banner-actions" hidden>
+          <button id="exit-banner-settle-btn" type="button" hidden>Admin Settle Payment</button>
+          <button id="exit-banner-confirm-btn" type="button" hidden>Confirm Departure</button>
         </div>
 
+        <div class="result-section-heading">
+          <h2>Detection evidence</h2>
+          <p>Original image, vehicle detection, and number plate evidence.</p>
+        </div>
         <div class="results-grid">
           <article class="panel result-panel">
             <h2>Original Image</h2>
-            <div class="media-frame"><img id="exit-image-original" alt="Uploaded vehicle"><p class="media-placeholder">Original image will appear here after processing.</p></div>
+            <div class="media-frame"><img id="exit-image-original" alt="Uploaded vehicle" hidden><p class="media-placeholder">Original image will appear here after processing.</p></div>
           </article>
           <article class="panel result-panel">
             <h2>Detected Vehicle Image</h2>
-            <div class="media-frame"><img id="exit-image-vehicle-detection" alt="Detected vehicle"><p class="media-placeholder">Vehicle detection result will appear here after processing.</p></div>
+            <div class="media-frame"><img id="exit-image-vehicle-detection" alt="Detected vehicle" hidden><p class="media-placeholder">Vehicle detection result will appear here after processing.</p></div>
           </article>
           <article class="panel result-panel text-result">
             <h2>Detected Vehicle Type</h2>
@@ -196,12 +246,19 @@
           </article>
           <article class="panel result-panel">
             <h2>Detected License Plate</h2>
-            <div class="media-frame"><img id="exit-image-plate-detection" alt="License plate detection"><p class="media-placeholder">License plate detection will appear here after processing.</p></div>
+            <div class="media-frame"><img id="exit-image-plate-detection" alt="License plate detection" hidden><p class="media-placeholder">License plate detection will appear here after processing.</p></div>
           </article>
           <article class="panel result-panel">
             <h2>Plate Crop</h2>
-            <div class="media-frame"><img id="exit-image-plate-crop" alt="License plate crop"><p class="media-placeholder">Plate crop will appear here after processing.</p></div>
+            <div class="media-frame"><img id="exit-image-plate-crop" alt="License plate crop" hidden><p class="media-placeholder">Plate crop will appear here after processing.</p></div>
           </article>
+        </div>
+
+        <div class="result-section-heading">
+          <h2>Recognition and exit status</h2>
+          <p>Recognized plate details, confidence, fee, and authorization state.</p>
+        </div>
+        <div class="results-grid">
           <article class="panel result-panel text-result">
             <h2>Plate Number</h2>
             <p id="exit-detected-plate-number" class="large-value">Will appear here after processing.</p>
@@ -222,23 +279,33 @@
 
         <article class="panel">
           <div class="panel-heading"><div><h2>Vehicle Exit & Fee Information</h2><p>Latest exit session and payment details</p></div></div>
-          <dl class="information-grid">
-            <div><dt>Plate</dt><dd id="exit-info-plate">Will appear here after processing.</dd></div>
-            <div><dt>Province/Region</dt><dd id="exit-info-province">—</dd></div>
-            <div><dt>Vehicle Type</dt><dd id="exit-info-type">—</dd></div>
-            <div><dt>Status</dt><dd id="exit-info-status">—</dd></div>
-            <div><dt>Entry Time</dt><dd id="exit-info-entry">—</dd></div>
-            <div><dt>Assigned Slot</dt><dd id="exit-info-slot">—</dd></div>
-            <div><dt>Exit Time</dt><dd id="exit-info-exit">Not Exited (Pending Payment)</dd></div>
-            <div><dt>Duration</dt><dd id="exit-info-duration">—</dd></div>
-            <div><dt>Base Fee</dt><dd id="exit-info-base-fee">—</dd></div>
-            <div><dt>Additional Fee</dt><dd id="exit-info-additional-fee">—</dd></div>
-            <div><dt>Total Fee</dt><dd id="exit-info-total-fee">—</dd></div>
-            <div><dt>Payment Status</dt><dd id="exit-info-payment-status">—</dd></div>
-          </dl>
-          <div id="exit-actions" style="margin-top: 14px; display: flex; gap: 10px; align-items: center;" hidden>
-            <button id="exit-settle-btn" class="primary-button" type="button" hidden>Admin Settle Payment</button>
-            <button id="exit-confirm-btn" class="primary-button" type="button" style="background: #2d704e; border-color: #2d704e;" hidden>Confirm Departure (Release Slot)</button>
+          <div class="exit-detail-layout">
+            <div class="exit-session-details">
+              <h3>Session details</h3>
+              <dl class="information-grid">
+                <div><dt>Plate</dt><dd id="exit-info-plate">Will appear here after processing.</dd></div>
+                <div><dt>Province/Region</dt><dd id="exit-info-province">—</dd></div>
+                <div><dt>Vehicle Type</dt><dd id="exit-info-type">—</dd></div>
+                <div><dt>Status</dt><dd id="exit-info-status">—</dd></div>
+                <div><dt>Entry Time</dt><dd id="exit-info-entry">—</dd></div>
+                <div><dt>Assigned Slot</dt><dd id="exit-info-slot">—</dd></div>
+                <div><dt>Exit Time</dt><dd id="exit-info-exit">Not Exited (Pending Payment)</dd></div>
+              </dl>
+            </div>
+            <div class="fee-summary">
+              <h3>Fee summary</h3>
+              <dl class="fee-grid">
+                <div><dt>Duration</dt><dd id="exit-info-duration">—</dd></div>
+                <div><dt>Base Fee</dt><dd id="exit-info-base-fee">—</dd></div>
+                <div><dt>Additional Fee</dt><dd id="exit-info-additional-fee">—</dd></div>
+                <div class="fee-total"><dt>Total Fee</dt><dd id="exit-info-total-fee">—</dd></div>
+                <div><dt>Payment Status</dt><dd id="exit-info-payment-status">—</dd></div>
+              </dl>
+              <div id="exit-actions" class="exit-actions" hidden>
+                <button id="exit-settle-btn" class="primary-button" type="button" hidden>Admin Settle Payment</button>
+                <button id="exit-confirm-btn" class="primary-button button-success" type="button" hidden>Confirm Departure (Release Slot)</button>
+              </div>
+            </div>
           </div>
         </article>
       </section>
@@ -263,7 +330,7 @@
 
       <section class="page-section" data-page="layout" hidden>
         <article class="panel layout-panel">
-          <div class="panel-heading"><div><h2>Parking Layout</h2><p>Live slot status from conservative reconciliation</p></div></div>
+          <div class="panel-heading"><div><h2>Parking Layout</h2><p>Live slot status from conservative reconciliation</p></div><span class="panel-badge">Live reconciliation</span></div>
           <div class="layout-tabs" role="tablist" aria-label="Vehicle parking layout">
             <button class="layout-tab active" type="button" role="tab" aria-selected="true" data-layout-tab="car">Car Parking</button>
             <button class="layout-tab" type="button" role="tab" aria-selected="false" data-layout-tab="bus">Bus Parking</button>
@@ -275,21 +342,23 @@
             <article class="metric-card compact"><span>Occupied</span><strong id="layout-occupied">—</strong></article>
             <article class="metric-card compact"><span>Available</span><strong id="layout-available">—</strong></article>
           </div>
-          <div class="layout-image-wrap"><img id="layout-image" alt="Selected parking layout" hidden><p id="layout-image-placeholder" class="media-placeholder">Layout image will appear when the layout loads.</p></div>
-          <div id="slot-grid" class="slot-groups"></div>
+          <div class="layout-workspace">
+            <div class="layout-image-wrap"><img id="layout-image" alt="Selected parking layout" hidden><p id="layout-image-placeholder" class="media-placeholder">Layout image will appear when the layout loads.</p></div>
+            <div id="slot-grid" class="slot-groups"></div>
+          </div>
           <div class="layout-legend"><span><i class="legend-dot available"></i>Available</span><span><i class="legend-dot occupied"></i>Occupied</span><span><i class="legend-dot assigned"></i>Just assigned</span></div>
         </article>
       </section>
 
       <section class="page-section" data-page="reports" hidden>
-        <div class="metric-grid four-columns">
+        <div class="metric-grid three-columns">
           <article class="metric-card"><span>Vehicle Entries</span><strong id="report-entries">—</strong></article>
           <article class="metric-card"><span>Vehicle Exits</span><strong id="report-exits">—</strong></article>
           <article class="metric-card"><span>Currently Inside</span><strong id="report-inside">—</strong></article>
-          <article class="metric-card"><span>Previous Parking Records</span><strong id="report-previous">—</strong></article>
         </div>
+        <strong id="report-previous" hidden>—</strong>
         <article class="panel">
-          <div class="panel-heading"><div><h2>Completed Parking Sessions</h2><p>Exited records with calculated parking duration</p></div></div>
+          <div class="panel-heading"><div><h2>Completed Parking Sessions</h2><p>Exited records with calculated parking duration</p></div><span class="panel-badge">Historical records</span></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Plate</th><th>Vehicle Crop</th><th>Plate Crop</th><th>Type</th><th>Slot</th><th>Entry Time</th><th>Exit Time</th><th>Duration</th><th>Base Fee</th><th>Add. Fee</th><th>Total Fee</th><th>Payment</th><th>Action</th></tr></thead>
@@ -326,7 +395,7 @@
             <div id="vehicle-type-chart" class="chart-body"></div>
           </article>
           <article class="panel chart-panel">
-            <div class="panel-heading"><div><h2>Daily Vehicle Entries</h2><p>Total entries per weekday (Monday – Sunday)</p></div></div>
+            <div class="panel-heading"><div><h2>Daily Vehicle Entries — Weekday Totals</h2><p>Seven weekday bars; each represents entries for that weekday across the selected range.</p></div></div>
             <div id="daily-chart" class="chart-body"></div>
           </article>
         </div>

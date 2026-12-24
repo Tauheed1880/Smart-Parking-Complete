@@ -17,7 +17,7 @@ const pageInfo = {
   records: ["Vehicle Records", "Search and filter the vehicle history."],
   layout: ["Parking Layout", "Review reconciled slot status by vehicle category."],
   reports: ["Parking History / Reports", "Review completed parking sessions."],
-  analytics: ["Analytics", "Vehicle entry trends and traffic insights from stored records."],
+  analytics: ["Analytics", "Vehicle entry trends and traffic patterns from stored records."],
 };
 
 const statusText = (value) => String(value || "").trim();
@@ -104,6 +104,12 @@ function addCell(row, value, className = "") {
   row.append(cell);
 }
 
+function setResponsiveLabels(row, labels) {
+  [...row.children].forEach((cell, index) => {
+    cell.dataset.label = labels[index] || "";
+  });
+}
+
 function addEmptyRow(body, columns, message) {
   body.replaceChildren();
   const row = document.createElement("tr");
@@ -121,10 +127,22 @@ function openLightbox(url, alt) {
     overlay = document.createElement("div");
     overlay.id = "image-lightbox";
     overlay.className = "lightbox";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Expanded image");
     overlay.addEventListener("click", () => { overlay.hidden = true; });
+    const closeButton = document.createElement("button");
+    closeButton.type = "button";
+    closeButton.className = "lightbox-close";
+    closeButton.textContent = "×";
+    closeButton.setAttribute("aria-label", "Close expanded image");
+    closeButton.addEventListener("click", (event) => {
+      event.stopPropagation();
+      overlay.hidden = true;
+    });
     const image = document.createElement("img");
     image.id = "image-lightbox-image";
-    overlay.append(image);
+    overlay.append(closeButton, image);
     document.body.append(overlay);
   }
   const image = el("image-lightbox-image");
@@ -166,7 +184,8 @@ function renderRecentActivity(records) {
     addCell(row, record.vehicle_type);
     addCell(row, record.assigned_slot);
     addCell(row, record.entry_time);
-    addCell(row, record.status, `record-status ${String(record.status).toLowerCase()}`);
+    addCell(row, record.status, `record-status status-chip ${String(record.status).toLowerCase()}`);
+    setResponsiveLabels(row, ["Plate", "Province / Region", "Type", "Slot", "Entry Time", "Status"]);
     body.append(row);
   }
 }
@@ -209,19 +228,18 @@ function renderRecords(records) {
     addCell(row, record.vehicle_type);
     addCell(row, record.entry_time);
     addCell(row, record.assigned_slot);
-    addCell(row, record.status, `record-status ${String(record.status).toLowerCase()}`);
+    addCell(row, record.status, `record-status status-chip ${String(record.status).toLowerCase()}`);
     addCell(row, displayExitTime(record));
     addCell(row, isInside ? formatFee(record.current_fee) : "-");
     addCell(row, isInside ? "-" : formatFee(record.total_fee));
-    addCell(row, record.payment_status || "—", `record-status ${String(record.payment_status || "").toLowerCase()}`);
+    addCell(row, record.payment_status || "—", `record-status status-chip ${String(record.payment_status || "").toLowerCase()}`);
 
     const actionCell = document.createElement("td");
     if (record.fee_id && isInside) {
       if (String(record.payment_status).toLowerCase() !== "paid") {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "primary-button";
-        btn.style.cssText = "min-height: 28px; padding: 4px 8px; font-size: 0.75rem;";
+        btn.className = "primary-button button-small";
         btn.textContent = "Admin Settle";
         btn.onclick = async () => {
           const feeToSettle = (record.total_fee !== null && record.total_fee !== undefined && record.total_fee !== "")
@@ -243,8 +261,7 @@ function renderRecords(records) {
       } else {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "primary-button";
-        btn.style.cssText = "min-height: 28px; padding: 4px 8px; font-size: 0.75rem; background: #2d704e; border-color: #2d704e;";
+        btn.className = "primary-button button-success button-small";
         btn.textContent = "Confirm Exit";
         btn.onclick = async () => {
           try {
@@ -272,8 +289,7 @@ function renderRecords(records) {
     if (isInside) {
       const viewQrButton = document.createElement("button");
       viewQrButton.type = "button";
-      viewQrButton.className = "primary-button";
-      viewQrButton.style.cssText = "min-height: 28px; padding: 4px 8px; font-size: 0.75rem; display: block; margin-top: 4px;";
+      viewQrButton.className = "primary-button button-small button-block";
       viewQrButton.textContent = "View QR";
       viewQrButton.disabled = !record.id;
       viewQrButton.addEventListener("click", async () => {
@@ -293,6 +309,21 @@ function renderRecords(records) {
       actionCell.append(viewQrButton);
     }
     row.append(actionCell);
+    setResponsiveLabels(row, [
+      "Plate",
+      "Vehicle Crop",
+      "Plate Crop",
+      "Province / Region",
+      "Type",
+      "Entry",
+      "Slot",
+      "Status",
+      "Exit",
+      "Current Fee",
+      "Total Fee",
+      "Payment",
+      "Action",
+    ]);
     body.append(row);
   }
 }
@@ -311,7 +342,6 @@ function renderReports(records) {
   el("report-entries").textContent = String(records.length);
   el("report-exits").textContent = String(exited.length);
   el("report-inside").textContent = String(inside.length);
-  el("report-previous").textContent = String(exited.length);
 
   const body = el("completed-sessions-body");
   const completed = sortedByEntry(exited);
@@ -333,14 +363,13 @@ function renderReports(records) {
     addCell(row, record.base_fee ? `Rs. ${record.base_fee}` : "—");
     addCell(row, record.additional_fee ? `Rs. ${record.additional_fee}` : "—");
     addCell(row, record.total_fee ? `Rs. ${record.total_fee}` : "—");
-    addCell(row, record.payment_status || "Unpaid", `record-status ${String(record.payment_status || "").toLowerCase()}`);
+    addCell(row, record.payment_status || "Unpaid", `record-status status-chip ${String(record.payment_status || "").toLowerCase()}`);
 
     const actionCell = document.createElement("td");
     if (record.fee_id && String(record.payment_status).toLowerCase() !== "paid") {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "primary-button";
-      btn.style.cssText = "min-height: 28px; padding: 4px 10px; font-size: 0.75rem;";
+      btn.className = "primary-button button-small";
       btn.textContent = "Admin Settle";
       btn.title = "Authorize administrative/demo cash settlement";
       btn.addEventListener("click", async () => {
@@ -364,6 +393,21 @@ function renderReports(records) {
       actionCell.textContent = String(record.payment_status).toLowerCase() === "paid" ? "Settled" : "—";
     }
     row.append(actionCell);
+    setResponsiveLabels(row, [
+      "Plate",
+      "Vehicle Crop",
+      "Plate Crop",
+      "Type",
+      "Slot",
+      "Entry Time",
+      "Exit Time",
+      "Duration",
+      "Base Fee",
+      "Additional Fee",
+      "Total Fee",
+      "Payment",
+      "Action",
+    ]);
     body.append(row);
   }
 }
@@ -466,6 +510,17 @@ function showLocalPreview(imageId, file) {
   }
   image.hidden = true;
   image.src = previewUrl;
+}
+
+function wireFilePreview(inputId, imageId, labelId) {
+  const input = el(inputId);
+  const label = el(labelId);
+  if (!input || !label) return;
+  input.addEventListener("change", () => {
+    const file = input.files[0];
+    label.textContent = file ? file.name : "No file selected";
+    if (file) showLocalPreview(imageId, file);
+  });
 }
 
 function showMedia(imageId, url, placeholderText) {
@@ -773,8 +828,6 @@ function renderExitResult(data, record) {
   const banner = el("exit-auth-banner");
   const badge = el("exit-auth-badge");
   const msg = el("exit-auth-msg");
-  const bannerSettleBtn = el("exit-banner-settle-btn");
-  const bannerConfirmBtn = el("exit-banner-confirm-btn");
 
   if (isBlocked) {
     banner.hidden = false;
@@ -782,16 +835,12 @@ function renderExitResult(data, record) {
     badge.textContent = "Payment Blocked";
     badge.className = "badge-blocked";
     msg.textContent = data.message || "Payment required before exit.";
-    bannerSettleBtn.hidden = false;
-    bannerConfirmBtn.hidden = true;
   } else if (isAuthorized) {
     banner.hidden = false;
     banner.className = "auth-banner authorized";
     badge.textContent = "Exit Authorized";
     badge.className = "badge-authorized";
     msg.textContent = data.message || "Exit authorized. Parking slot released.";
-    bannerSettleBtn.hidden = true;
-    bannerConfirmBtn.hidden = true;
   } else {
     banner.hidden = true;
   }
@@ -870,18 +919,6 @@ function wireExitActions(data, fee, vehicle, plate) {
     settleBtn.hidden = true;
     confirmBtn.hidden = true;
   }
-}
-
-// Wire the banner settle button to delegate to the same logic as exit-settle-btn
-function wireBannerButtons() {
-  el("exit-banner-settle-btn").addEventListener("click", () => {
-    const settleBtn = el("exit-settle-btn");
-    if (settleBtn && !settleBtn.hidden && settleBtn.onclick) settleBtn.onclick();
-  });
-  el("exit-banner-confirm-btn").addEventListener("click", () => {
-    const confirmBtn = el("exit-confirm-btn");
-    if (confirmBtn && !confirmBtn.hidden && confirmBtn.onclick) confirmBtn.onclick();
-  });
 }
 
 el("exit-form").addEventListener("submit", async (event) => {
@@ -1059,12 +1096,109 @@ const VEHICLE_TYPE_META = [
 ];
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-function chartEmpty(container, message) {
+function chartState(container, message, stateName) {
   container.replaceChildren();
   const note = document.createElement("p");
-  note.className = "chart-empty";
+  note.className = `chart-state ${stateName}`.trim();
   note.textContent = message;
   container.append(note);
+}
+
+function chartEmpty(container, message) {
+  chartState(container, message, "chart-empty");
+}
+
+function chartLoading(container) {
+  chartState(container, "Loading analytics…", "chart-loading");
+}
+
+function chartError(container) {
+  chartState(container, "Analytics could not be loaded.", "chart-error");
+}
+
+function isFiniteCount(value) {
+  return value !== null && value !== "" && Number.isFinite(Number(value)) && Number(value) >= 0;
+}
+
+function hasVehicleTypeData(data) {
+  if (!data || !isFiniteCount(data.total_entries)) return false;
+  const types = data.vehicle_types;
+  if (!types || typeof types !== "object") return false;
+  return ["bus", "car", "motorcycle"].every(
+    (key) => Object.prototype.hasOwnProperty.call(types, key) && isFiniteCount(types[key]),
+  );
+}
+
+function hasDailyData(data) {
+  if (!Array.isArray(data?.daily)) return false;
+  if (data.daily.length === 0) return true;
+  if (data.daily.length !== 7) return false;
+  return data.daily.every(
+    (item) => item && typeof item.label === "string" && item.label.trim() && isFiniteCount(item.count),
+  );
+}
+
+function hasHourlyData(data) {
+  if (!Array.isArray(data?.hourly)) return false;
+  if (data.hourly.length === 0) return true;
+  if (data.hourly.length !== 24) return false;
+  return data.hourly.every(
+    (item, index) => item && Number(item.hour) === index && isFiniteCount(item.count),
+  );
+}
+
+function setChartVisibility(container, visible) {
+  const panel = container?.closest(".chart-panel");
+  if (panel) panel.hidden = !visible;
+}
+
+function hideChartTooltip(container) {
+  const tooltip = container.querySelector(".chart-tooltip");
+  if (tooltip) tooltip.hidden = true;
+}
+
+function showChartTooltip(container, target, text, event) {
+  let tooltip = container.querySelector(".chart-tooltip");
+  if (!tooltip) {
+    tooltip = document.createElement("div");
+    tooltip.className = "chart-tooltip";
+    tooltip.setAttribute("role", "tooltip");
+    container.append(tooltip);
+  }
+  tooltip.textContent = text;
+  tooltip.hidden = false;
+
+  const containerRect = container.getBoundingClientRect();
+  const targetRect = target.getBoundingClientRect();
+  const hasPointer = event && Number.isFinite(event.clientX) && Number.isFinite(event.clientY);
+  const left = hasPointer
+    ? event.clientX - containerRect.left + container.scrollLeft
+    : targetRect.left - containerRect.left + container.scrollLeft + targetRect.width / 2;
+  const top = hasPointer
+    ? event.clientY - containerRect.top + container.scrollTop
+    : targetRect.top - containerRect.top + container.scrollTop;
+  const halfWidth = tooltip.offsetWidth / 2;
+  const minLeft = halfWidth + 8;
+  const maxLeft = Math.max(minLeft, container.scrollWidth - halfWidth - 8);
+  tooltip.style.left = `${Math.min(Math.max(left, minLeft), maxLeft)}px`;
+  tooltip.style.top = `${Math.max(top, tooltip.offsetHeight + 8)}px`;
+}
+
+function attachChartTooltip(target, container, text) {
+  target.setAttribute("tabindex", "0");
+  target.setAttribute("role", "img");
+  target.setAttribute("aria-label", text);
+  target.addEventListener("pointerenter", (event) => showChartTooltip(container, target, text, event));
+  target.addEventListener("pointerleave", () => hideChartTooltip(container));
+  target.addEventListener("pointerdown", (event) => {
+    event.stopPropagation();
+    showChartTooltip(container, target, text, event);
+  });
+  target.addEventListener("focus", () => showChartTooltip(container, target, text));
+  target.addEventListener("blur", () => hideChartTooltip(container));
+  target.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") hideChartTooltip(container);
+  });
 }
 
 function formatDay(value) {
@@ -1093,18 +1227,30 @@ async function loadAnalytics() {
     return;
   }
   showFeedback(el("analytics-feedback"), "Loading analytics…");
+  setChartVisibility(el("vehicle-type-chart"), true);
+  setChartVisibility(el("daily-chart"), true);
+  setChartVisibility(el("hourly-chart"), true);
+  chartLoading(el("vehicle-type-chart"));
+  chartLoading(el("daily-chart"));
+  chartLoading(el("hourly-chart"));
   try {
     const data = await apiData(`/api/analytics?${analyticsQuery()}`);
     state.analytics = data;
     renderAnalytics(data);
     showFeedback(el("analytics-feedback"), "");
   } catch (error) {
+    chartError(el("vehicle-type-chart"));
+    chartError(el("daily-chart"));
+    chartError(el("hourly-chart"));
     showFeedback(el("analytics-feedback"), error.message, "error");
   }
 }
 
 function renderAnalytics(data) {
   if (!data) {
+    setChartVisibility(el("vehicle-type-chart"), true);
+    setChartVisibility(el("daily-chart"), true);
+    setChartVisibility(el("hourly-chart"), true);
     chartEmpty(el("vehicle-type-chart"), "No analytics data available.");
     chartEmpty(el("daily-chart"), "No analytics data available.");
     chartEmpty(el("hourly-chart"), "No analytics data available.");
@@ -1113,24 +1259,59 @@ function renderAnalytics(data) {
   }
   const range = data.date_range || {};
   el("analytics-range-label").textContent = `${formatDay(range.start)} — ${formatDay(range.end)}`;
-  renderDoughnut(el("vehicle-type-chart"), data.vehicle_types || {}, Number(data.total_entries) || 0);
-  const dailyItems = (data.daily || []).map((day) => ({
-    label: String(day.label).slice(0, 3),
-    fullLabel: day.label,
-    value: Number(day.count) || 0,
-  }));
-  renderBarChart(el("daily-chart"), dailyItems, { unit: "entries", labelEvery: 1 });
-  const hourlyItems = (data.hourly || []).map((item) => {
-    const hour = String(item.hour).padStart(2, "0");
-    return { label: hour, fullLabel: `${hour}:00`, value: Number(item.count) || 0 };
-  });
-  renderBarChart(el("hourly-chart"), hourlyItems, { unit: "entries", labelEvery: 3 });
+
+  const vehicleChart = el("vehicle-type-chart");
+  const vehicleDataAvailable = hasVehicleTypeData(data);
+  setChartVisibility(vehicleChart, vehicleDataAvailable);
+  if (vehicleDataAvailable) {
+    renderDoughnut(vehicleChart, data.vehicle_types, Number(data.total_entries));
+  }
+
+  const dailyChart = el("daily-chart");
+  const dailyDataAvailable = hasDailyData(data);
+  setChartVisibility(dailyChart, dailyDataAvailable);
+  if (dailyDataAvailable) {
+    const dailyItems = data.daily.map((day) => ({
+      label: String(day.label),
+      fullLabel: day.label,
+      value: Number(day.count),
+    }));
+    renderBarChart(dailyChart, dailyItems, {
+      unit: "entries",
+      labelEvery: 1,
+      ariaLabel: "Vehicle entries by weekday",
+    });
+  }
+
+  const hourlyChart = el("hourly-chart");
+  const hourlyDataAvailable = hasHourlyData(data);
+  setChartVisibility(hourlyChart, hourlyDataAvailable);
+  if (hourlyDataAvailable) {
+    const hourlyItems = data.hourly.map((item) => {
+      const hour = String(item.hour).padStart(2, "0");
+      return { label: hour, fullLabel: `${hour}:00`, value: Number(item.count) };
+    });
+    renderBarChart(hourlyChart, hourlyItems, {
+      unit: "entries",
+      labelEvery: 3,
+      ariaLabel: "Vehicle entries by hour",
+    });
+  }
 }
 
 function renderDoughnut(container, types, total) {
   container.replaceChildren();
+  const typeTotal = VEHICLE_TYPE_META.reduce(
+    (sum, meta) => sum + Number(types[meta.key]),
+    0,
+  );
+  const difference = total - typeTotal;
+
   if (!total) {
     chartEmpty(container, "No vehicle entries were recorded in this range.");
+    if (typeTotal > 0) {
+      appendDoughnutDifference(container, difference);
+    }
     return;
   }
   const radius = 62;
@@ -1140,7 +1321,7 @@ function renderDoughnut(container, types, total) {
   svg.setAttribute("viewBox", "0 0 220 220");
   svg.setAttribute("class", "chart-svg doughnut-svg");
   svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", "Vehicle type distribution");
+  svg.setAttribute("aria-label", `Vehicle type distribution. Total entries: ${total}`);
 
   let offset = 0;
   for (const meta of VEHICLE_TYPE_META) {
@@ -1157,9 +1338,12 @@ function renderDoughnut(container, types, total) {
     circle.setAttribute("stroke-dasharray", `${length} ${circumference - length}`);
     circle.setAttribute("stroke-dashoffset", String(-offset));
     circle.setAttribute("transform", "rotate(-90 110 110)");
+    circle.setAttribute("class", "doughnut-segment");
     const title = document.createElementNS(SVG_NS, "title");
-    title.textContent = `${meta.label}: ${value} (${((value / total) * 100).toFixed(1)}%)`;
+    const tooltipText = `${meta.label}: ${value} (${((value / total) * 100).toFixed(1)}%)`;
+    title.textContent = tooltipText;
     circle.append(title);
+    attachChartTooltip(circle, container, tooltipText);
     svg.append(circle);
     offset += length;
   }
@@ -1204,6 +1388,18 @@ function renderDoughnut(container, types, total) {
   }
   wrap.append(legend);
   container.append(wrap);
+  if (difference !== 0) appendDoughnutDifference(container, difference);
+}
+
+function appendDoughnutDifference(container, difference) {
+  const note = document.createElement("p");
+  note.className = "doughnut-mismatch";
+  if (difference > 0) {
+    note.textContent = `Vehicle type counts do not add up to total_entries: ${difference} entries unaccounted.`;
+  } else {
+    note.textContent = `Vehicle type counts exceed total_entries by ${Math.abs(difference)} entries.`;
+  }
+  container.append(note);
 }
 
 function renderBarChart(container, items, options = {}) {
@@ -1222,7 +1418,7 @@ function renderBarChart(container, items, options = {}) {
   svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
   svg.setAttribute("class", "chart-svg bar-svg");
   svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", "Vehicle entries bar chart");
+  svg.setAttribute("aria-label", options.ariaLabel || "Vehicle entries bar chart");
 
   const ticks = 4;
   for (let i = 0; i <= ticks; i += 1) {
@@ -1261,9 +1457,26 @@ function renderBarChart(container, items, options = {}) {
     rect.setAttribute("rx", "3");
     rect.setAttribute("class", isBusiest ? "chart-bar busiest" : "chart-bar");
     const title = document.createElementNS(SVG_NS, "title");
-    title.textContent = `${item.fullLabel || item.label}: ${item.value} ${options.unit || ""}`.trim();
+    const tooltipText = `${item.fullLabel || item.label}: ${item.value} ${options.unit || ""}`.trim();
+    title.textContent = tooltipText;
     rect.append(title);
+    attachChartTooltip(rect, container, tooltipText);
     svg.append(rect);
+
+    if (item.value === 0) {
+      const hitArea = document.createElementNS(SVG_NS, "rect");
+      hitArea.setAttribute("x", String(x));
+      hitArea.setAttribute("y", String(pad.top + plotH - 12));
+      hitArea.setAttribute("width", String(barW));
+      hitArea.setAttribute("height", "12");
+      hitArea.setAttribute("fill", "transparent");
+      hitArea.setAttribute("class", "chart-hit-area");
+      const hitTitle = document.createElementNS(SVG_NS, "title");
+      hitTitle.textContent = tooltipText;
+      hitArea.append(hitTitle);
+      attachChartTooltip(hitArea, container, tooltipText);
+      svg.append(hitArea);
+    }
 
     if (item.value > 0) {
       const valueLabel = document.createElementNS(SVG_NS, "text");
@@ -1334,11 +1547,12 @@ document.querySelectorAll("[data-page-nav]").forEach((button) => {
 document.querySelectorAll("[data-layout-tab]").forEach((tab) => {
   tab.addEventListener("click", () => loadLayout(tab.dataset.layoutTab));
 });
+wireFilePreview("entry-vehicle-image", "entry-image-original", "entry-file-name");
+wireFilePreview("exit-vehicle-image", "exit-image-original", "exit-file-name");
 el("record-search").addEventListener("input", () => renderRecords(state.records));
 el("record-type-filter").addEventListener("change", () => renderRecords(state.records));
 el("record-status-filter").addEventListener("change", () => renderRecords(state.records));
 
-wireBannerButtons();
 wireAnalyticsFilters();
 syncAnalyticsDateInputs();
 document.addEventListener("keydown", (event) => {
